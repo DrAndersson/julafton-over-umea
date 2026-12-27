@@ -69,9 +69,9 @@ kbd{font:600 12px system-ui;padding:3px 7px;display:inline-block;border:1px soli
 #stars{color:var(--gold);letter-spacing:3px;font-size:17px;line-height:1}
 #route{left:50%;transform:translateX(-50%);top:22px;gap:12px;padding:10px 20px;white-space:nowrap;max-width:52%;border-radius:30px}
 #route svg{color:var(--gold)}#route b{font-size:15px}#route span{color:var(--gold);font-weight:550}
-#radar{width:164px;height:164px;bottom:32px;left:29px;overflow:hidden;border:2px solid #f3db9ba6;border-radius:50%}
-#radar canvas{width:100%;height:100%}
-#radarName{position:absolute;bottom:0;padding:8px 0;background:#041936df;font-size:12px;letter-spacing:.3px;white-space:nowrap;width:100%}
+#radar{width:164px;height:164px;bottom:32px;left:29px;border:2px solid #f3db9ba6;border-radius:50%}
+#radar canvas{width:100%;height:100%;border-radius:50%}
+#radarName{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);border:1px solid #f3db9b6b;border-radius:12px;padding:4px 10px;background:#041936f2;font-size:12px;line-height:1.2;letter-spacing:.3px;width:max-content;max-width:175px;overflow-wrap:anywhere}
 #meters{bottom:27px;right:26px;display:flex;gap:19px;padding:13px 20px;align-items:center;font-size:14px;font-weight:600}
 #meters svg{width:17px;height:17px;margin-right:6px;color:var(--gold)}
 #action{bottom:27px;left:50%;transform:translateX(-50%);padding:11px 19px;font-weight:600;white-space:nowrap}
@@ -93,7 +93,7 @@ kbd{font:600 12px system-ui;padding:3px 7px;display:inline-block;border:1px soli
 #lists #grenadeList[aria-pressed=true]{color:#ffc99a;background:#9947254d;border-color:#ff9c5685}
 #lists small{font-size:11px;opacity:.86}#niceList span{color:#ffce61}
 #listNote{font-size:12px!important;color:#cbdff5;min-height:17px;margin:9px 2px 0}
-.stop b{font-weight:550;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stop b{font-weight:550;white-space:normal;overflow-wrap:anywhere}
 .stop span{width:20px;text-align:center}.stop.done span{color:#86ffcc}
 #chart canvas{width:18px;height:18px;vertical-align:middle}
 #sights{width:100%;padding:10px 12px;color:#ffe4aa;background:#0b2443;border:1px solid #ffd78b70;border-radius:10px;font:inherit;cursor:pointer}
@@ -131,6 +131,7 @@ kbd{font:600 12px system-ui;padding:3px 7px;display:inline-block;border:1px soli
  #progress{left:12px;top:13px;padding:8px 14px;gap:9px}#progress strong{font-size:15px} #progress svg{display:none}#tools{right:13px;top:12px;gap:7px}#stars{font-size:13px}
  #route{top:76px;font-size:12px;padding:7px 14px;max-width:94%}#route b{font-size:13px}
  #radar{width:117px;height:117px;bottom:14px;left:12px}#action{bottom:15px}#meters{bottom:15px;right:12px;padding:9px 13px;gap:9px;font-size:12px}
+ #radarName{max-width:131px;font-size:11px;padding:4px 6px}
  #hint,#toast{bottom:76px;white-space:normal}#hint{width:52%}#play{min-width:162px;padding:12px 20px;font-size:15px}
  #chart{padding:22px;}#chart p{font-size:12px}.stop{padding:7px 5px;font-size:13px}
  #lists button{font-size:12px}#lists{margin-top:9px}
@@ -209,6 +210,7 @@ kbd{font:600 12px system-ui;padding:3px 7px;display:inline-block;border:1px soli
  #action{min-width:110px}
  #touch button:active{background:#22638c}
  #radar{width:87px;height:87px;bottom:146px}
+ #radarName{left:-2px;transform:none;min-width:87px;max-width:145px;font-size:11px}
 }
 @media(max-height:550px){
  .launch .primary,#play{width:min(17vw,144px);padding:8px 0}
@@ -397,36 +399,15 @@ function postcard(t){
  team.update(t,.74,.07,0);
 }
 
-// Display names only. Keep the underlying surveys, key strings and streets
-// in the language supplied by the municipality.
+// Translate landmark descriptions and signs only. Districts and streets use
+// their original Swedish names directly from the map.
 const englishLabels=new Map(Object.entries({
  'Kolbäcksbron':'Kolbäck Bridge','Umeå stads kyrka':'Umeå City Church',
  'Rådhuset':'City Hall','Väven & U&Me':'Cultural Centre & U&Me Hotel',
  'Umeå Centralstation':'Umeå Central Station','Bildmuseet':'Art Museum',
  'Umeå Östra':'Umeå East Station','Lundabron':'Lunda Bridge','Gamla bron':'Old Bridge',
  'Tegsbron':'Teg Bridge','Kyrkbron':'Church Bridge',
- 'UMEÅ ÖSTRA':'UMEÅ EAST','BILDMUSEET':'ART MUSEUM','V Ä V E N':'CULTURE CENTRE',
- 'Centrum':'City Centre','Ön':'The Island','Sjukhusområdet':'Hospital District',
- 'Universitetsområdet':'University Campus','Regementet':'The Barracks',
- 'Östra Ersboda':'East Ersboda','Ersmarksberget':'Ersmark Hill',
- 'Öst-Teg':'East Teg','Öst på stan':'East End','Fredrikshög':'Frederick Heights',
- 'Sandahöjd':'Sanda Heights','Nydalahöjden':'Nydala Heights','Lilljansberget':'Lilljan Hill',
- 'Marieberg':'Marie Hill','Mariestrand':'Marie Shore','Nydala fritidsområde':'Nydala Park',
- 'Bergsgården':'Hill Farm','Lundåkern':'Grove Field','Sandåkern':'Sand Field',
- 'Väst på stan':'West End','Väst-Teg':'West Teg','Västerslätts bostadsområde':'West Plains Estates',
- 'Gimonäs industriområde':'Gimonäs Industrial Park','Öst-Tegs industriområde':'East Teg Industrial Park',
- 'Carlshöjd':'Carl Heights','Ålidhöjden':'Ålid Heights','Tomtebo strand':'Tomtebo Shore',
- 'Röbäcksdalen':'Röbäck Valley','Sibirien':'Siberia',
- 'Ersmark':'Ersmark Village','Ersboda':'Ersboda District','Berghem':'Hilltop',
- 'Fridhem':'Peacehaven','Mariedal':'Marie Valley','Sandbacka':'Sand Hill',
- 'Mariehem':'Mariehem District','Grisbacka':'Grisbacka Hill','Böleäng':'Böle Meadow',
- 'Gran':'Spruce','Rödäng':'Red Meadow','Västerslätt':'West Plains',
- 'Ängsbacka':'Meadow Hill','Sofiehem':'Sofiehem District','Öbacka':'Island Hill',
- 'Ålidbacken':'Ålid Hill','Carlshem':'Carlshem District','Ålidhem':'Ålid District',
- 'Carlslid':'Carl Slope','Svedjan':'The Clearing','Gammlia':'Museum Hill',
- 'Gimonäs':'Gimonäs Point','Haga':'Haga District','Teg':'Teg District',
- 'Grubbe':'Grubbe District','Nydala':'New Valley','Böle':'Böle District',
- 'Alvik':'Alder Bay','Tomtebo':'Elf Village','Raningen':'River Meadow'
+ 'UMEÅ ÖSTRA':'UMEÅ EAST','BILDMUSEET':'ART MUSEUM','V Ä V E N':'CULTURE CENTRE'
 }));
 function englishName(name){return englishLabels.get(name)||name}
 
@@ -5400,7 +5381,7 @@ function nearest(x,z){
   const d=(a-x)**2+(b-z)**2;
   if(d<D){D=d;closest=name}
  }
- return roadster?englishName(closest):closest;
+ return closest;
 }
 function atlasBase(){
  if(atlasImage.width===2000)return;
@@ -5469,7 +5450,7 @@ function drawMap(){
  C.fillStyle='#e7f2ffbc';C.font='600 11px system-ui';C.textAlign='center';
  C.shadowColor='#081932';C.shadowBlur=6;
  for(let [x,z,name] of UM.places)if(['Centrum','Ersmark','Teg','Sofiehem','Berghem','Ersboda','Grubbe','Ön','Gimonäs'].includes(name)){
-   C.fillText(roadster?englishName(name):name,x0+x*k,y0+z*k-14);
+   C.fillText(name,x0+x*k,y0+z*k-14);
  }
  if(selected){
    let m=selected;
